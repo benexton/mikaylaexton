@@ -81,6 +81,30 @@ function legTime(u) {
   const h = Math.floor(u.duration_minutes / 60), m = u.duration_minutes % 60;
   return `${h ? h + 'h' : ''}${m ? ' ' + m + 'm' : (h ? '' : '0m')}`.trim();
 }
+
+// The trip ends with the leg that arrives in Istanbul. A reunion leg tagged
+// "Istanbul Airport" may follow it; that one doesn't count. Matching ignores
+// case and accents (İstanbul).
+function plain(s) { return (s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); }
+function finalLeg(legs) {
+  const istanbul = legs.filter((l) => {
+    const to = plain(l.to_place);
+    return to.includes('istanbul') && !to.includes('airport');
+  });
+  return istanbul[istanbul.length - 1] ?? null;
+}
+
+// Over once that leg is complete: a race once both pairs' times are revealed
+// (they stay sealed until then) and both spends are in, which is when its last
+// points land; a reunion leg as soon as its story is up.
+function tripFinished(legs) {
+  const leg = finalLeg(legs);
+  if (!leg) return false;
+  if (leg.scope === 'together') return leg.updates.some((u) => u.team == null);
+  return !!leg.spend_summary
+    && ['ben', 'miki'].every((tk) => legTime(leg.updates.find((u) => u.team === tk)) != null);
+}
+
 function html(md) { return { __html: DOMPurify.sanitize(marked.parse(md || '')) }; }
 
 // Markdown flattened to plain text, for the short teaser on a timeline tile.
@@ -604,6 +628,9 @@ export default function RodeoPublic() {
 
   const leader = data.scoreboard.ben === data.scoreboard.miki ? null
     : (data.scoreboard.ben > data.scoreboard.miki ? 'ben' : 'miki');
+  // Level scores only mean "draw" once the trip is over; mid-trip a tie just
+  // leaves the crown off.
+  const draw = leader == null && tripFinished(data.legs);
 
   // Legs arrive in leg_no order. li stays each leg's index in data.legs (it's
   // what openLeg points at) however the timeline is ordered.
@@ -648,6 +675,12 @@ export default function RodeoPublic() {
           <span className="rodeo-score-num">{data.scoreboard.miki}</span>
         </div>
       </header>
+
+      {draw && (
+        <div className="rodeo-draw-banner" role="status">
+          🤝 It's a draw! {data.scoreboard.ben} points each.
+        </div>
+      )}
 
       <div className="rodeo-toggle">
         <button className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}>Map</button>

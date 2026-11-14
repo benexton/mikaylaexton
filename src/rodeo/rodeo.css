@@ -95,6 +95,9 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--s
 .rodeo-score-name { display: block; font-weight: 600; font-size: .92rem; }
 .rodeo-score-num { font-family: var(--disp); font-weight: 700; font-size: 2rem; color: var(--ink); }
 
+/* final scores level: no crown, this instead (gold, like the points-winning chips) */
+.rodeo-draw-banner { width: fit-content; max-width: calc(100% - 24px); margin: 6px auto 0; padding: 8px 18px; text-align: center; font-weight: 600; background: #fff8e3; border: 2px solid var(--gold); border-radius: 12px; box-shadow: 0 0 0 3px rgba(201, 162, 39, .18); }
+
 .rodeo-toggle { display: flex; justify-content: center; gap: 6px; margin: 18px 0; }
 .rodeo-toggle button { background: var(--paper-2); border: 1.5px solid var(--line); color: var(--ink-soft); border-radius: 20px; padding: .5em 1.3em; font-weight: 600; cursor: pointer; }
 .rodeo-toggle button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -127,7 +130,8 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--s
   overscroll-behavior: none;
 }
 .rodeo-public.map-view .rodeo-header,
-.rodeo-public.map-view .rodeo-toggle { flex: 0 0 auto; }
+.rodeo-public.map-view .rodeo-toggle,
+.rodeo-public.map-view .rodeo-draw-banner { flex: 0 0 auto; }
 .rodeo-public.map-view .rodeo-map { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .rodeo-public.map-view .rodeo-loading,
 .rodeo-public.map-view .rodeo-empty { flex: 1 1 auto; min-height: 0; }
