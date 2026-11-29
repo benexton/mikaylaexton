@@ -223,8 +223,10 @@ export default function BigChillApp() {
     }
   }
 
-  // Keeps the team number and name as the pre-selection on the team pick,
-  // since a replay on the same device is usually the same team.
+  // Used by the certificate's replay button and the case file's "Start
+  // over" (after its are-you-sure step). Keeps the team number and name as
+  // the pre-selection on the team pick, since a replay on the same device is
+  // usually the same team - they can still change it there.
   function restart() {
     setHistory([]);
     setPhase('teamPick');
@@ -362,6 +364,7 @@ export default function BigChillApp() {
           notes={stopNotes}
           onNoteChange={updateStopNote}
           onClose={closeCaseFile}
+          onStartOver={restart}
           highlightStopId={caseFileHighlightId}
         />
       )}

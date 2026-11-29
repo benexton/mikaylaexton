@@ -25,7 +25,7 @@ export default function NumberCipherPuzzle({ data, guess, onGuessChange }) {
         <div className="bc-cipher-legend-grid">
           {PIGPEN_ALPHABET.map((letter) => (
             <div className="bc-cipher-legend-cell" key={letter}>
-              <PigpenGlyph letter={letter} size={20} />
+              <PigpenGlyph letter={letter} size={26} />
               <span>{letter}</span>
             </div>
           ))}

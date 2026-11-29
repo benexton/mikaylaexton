@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Overlay, reachable between stops and during the accusation. Each stop
 // gets its own card: once solved, it shows the number the group dialled in
@@ -13,8 +13,24 @@ import { useEffect, useRef } from 'react';
 // Continue on the "Interview complete" card, and this scrolls straight to
 // that stop's notes field so writing them down is the next natural action
 // rather than a separate trip back in later.
-export default function CaseFile({ stops, suspects, completedStopIds, notes, onNoteChange, onClose, highlightStopId }) {
+//
+// The bottom of the case file also holds "Start over", which wipes this
+// device's game (stops, notes, wrong guesses, the clock) and goes back to
+// the team pick - mainly so a device used for a test run can be reset
+// before race day. It sits at the very end of the list, behind a second
+// "are you sure" step, so a stray tap can't throw a game away.
+export default function CaseFile({
+  stops,
+  suspects,
+  completedStopIds,
+  notes,
+  onNoteChange,
+  onClose,
+  onStartOver,
+  highlightStopId,
+}) {
   const highlightRef = useRef(null);
+  const [confirmingStartOver, setConfirmingStartOver] = useState(false);
 
   useEffect(() => {
     if (highlightStopId && highlightRef.current) {
@@ -70,6 +86,35 @@ export default function CaseFile({ stops, suspects, completedStopIds, notes, onN
             );
           })}
         </div>
+
+        {onStartOver && (
+          <div className="bc-startover">
+            {confirmingStartOver ? (
+              <div className="bc-startover-confirm" role="alertdialog" aria-label="Confirm start over">
+                <p className="bc-startover-title">Start the whole game over?</p>
+                <p>
+                  This wipes everything on this device: your team&rsquo;s progress, case file notes, wrong guesses
+                  and the clock. It can&rsquo;t be undone.
+                </p>
+                <div className="bc-startover-actions">
+                  <button className="bc-btn bc-btn-ghost" onClick={() => setConfirmingStartOver(false)}>
+                    Keep playing
+                  </button>
+                  <button className="bc-btn bc-btn-danger" onClick={onStartOver}>
+                    Yes, start over
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                className="bc-btn bc-btn-ghost bc-btn-small bc-startover-btn"
+                onClick={() => setConfirmingStartOver(true)}
+              >
+                Start over
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

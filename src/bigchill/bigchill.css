@@ -18,6 +18,17 @@
   --bc-sans: 'Nunito', system-ui, sans-serif;
 }
 
+/* No pinch- or double-tap-zooming the page itself: a zoomed page throws off
+   the drag puzzles and pushes fixed buttons off screen. Picture puzzles
+   zoom in their own viewer instead (ZoomableImage). Scroll containers get
+   it too, since touch-action only reaches up as far as the nearest one.
+   iOS Safari ignores the viewport tag's user-scalable=no, hence this plus
+   the gesture-event block in public-main.jsx. */
+html,
+body,
+.bc-overlay-panel,
+.bc-scene-fullscreen { touch-action: pan-x pan-y; }
+
 .bc-app * { box-sizing: border-box; }
 .bc-app {
   min-height: 100vh;
@@ -644,8 +655,13 @@ button.bc-dense-cell {
   cursor: grab;
   touch-action: none;
 }
-.bc-drag-token-hidden { visibility: hidden; }
-.bc-drag-token-ghost { cursor: grabbing; box-shadow: var(--bc-shadow); z-index: 1400; background: var(--bc-frost-deep); }
+.bc-drag-token-dragging {
+  position: relative;
+  z-index: 1400;
+  cursor: grabbing;
+  box-shadow: var(--bc-shadow);
+  background: var(--bc-frost-deep);
+}
 .bc-drag-icon { pointer-events: none; }
 
 /* junior pipe maze (PipeMazePuzzle) */
@@ -808,10 +824,12 @@ button.bc-dense-cell {
   margin: 0;
 }
 .bc-casefile-notes-label { font-size: .82rem; font-weight: 700; color: var(--bc-ice); margin: 4px 0 0; }
+/* 16px minimum: iOS zooms the whole page in when a text box under 16px is
+   tapped, and leaves it zoomed - which throws off dragging at later stops. */
 .bc-casefile-notes {
   width: 100%;
   font-family: var(--bc-sans);
-  font-size: .95rem;
+  font-size: 1rem;
   padding: .6em .8em;
   border-radius: 10px;
   border: 1.5px solid rgba(255,255,255,.25);
@@ -830,6 +848,113 @@ button.bc-dense-cell {
   text-align: left;
   margin: 0;
 }
+
+/* case file "Start over" - deliberately quiet until the confirm step */
+.bc-startover {
+  border-top: 1px solid rgba(255,255,255,.12);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bc-startover-btn { opacity: .75; }
+.bc-startover-confirm {
+  width: 100%;
+  background: rgba(229,98,43,.12);
+  border: 1.5px solid var(--bc-heat-deep);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.bc-startover-confirm p { margin: 0; font-size: .95rem; }
+.bc-startover-title { font-family: var(--bc-disp); font-weight: 800; font-size: 1.15rem !important; }
+.bc-startover-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.bc-startover-actions .bc-btn { flex: 1 1 140px; }
+.bc-btn-danger { background: #c0392b; color: #fff; box-shadow: 0 4px 0 #8e2a20; }
+.bc-btn-danger:active { box-shadow: 0 1px 0 #8e2a20; }
+
+/* Tap-to-zoom puzzle pictures (ZoomableImage) - the page itself can't be
+   pinch-zoomed, so this full-screen viewer is the way to look closely. */
+.bc-zoom-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+.bc-zoom-thumb-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(28,31,58,.88);
+  color: var(--bc-paper);
+  font-family: var(--bc-sans);
+  font-weight: 700;
+  font-size: .85rem;
+  padding: .35em .8em;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.bc-zoom-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: #0b0c1a;
+  display: flex;
+  flex-direction: column;
+}
+.bc-zoom-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: zoom-in;
+}
+.bc-zoom-stage.is-zoomed { cursor: grab; }
+.bc-zoom-img {
+  max-width: 100vw;
+  max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 90px - env(safe-area-inset-bottom));
+  transform-origin: center;
+  will-change: transform;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  background: var(--bc-paper);
+}
+.bc-zoom-close { z-index: 1510; width: 48px; height: 48px; background: rgba(28,31,58,.85); }
+.bc-zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--bc-frost-deep);
+}
+.bc-zoom-ctrl {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.3);
+  background: rgba(255,255,255,.1);
+  color: var(--bc-paper);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bc-zoom-ctrl:disabled { opacity: .35; cursor: default; }
+.bc-zoom-help { color: var(--bc-ice); font-weight: 700; font-size: .9rem; }
 
 /* accusation */
 .bc-accusation { text-align: center; }
