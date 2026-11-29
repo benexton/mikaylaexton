@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PasswordGate from './screens/PasswordGate.jsx';
 import LocationNotice from './screens/LocationNotice.jsx';
+import TeamPick from './screens/TeamPick.jsx';
 import StartGate from './screens/StartGate.jsx';
 import PrepScreen from './screens/PrepScreen.jsx';
 import Briefing from './screens/Briefing.jsx';
@@ -12,31 +13,77 @@ import Finale from './screens/Finale.jsx';
 import Certificate from './screens/Certificate.jsx';
 import VideoCharacter from './components/VideoCharacter.jsx';
 import BackButton from './components/BackButton.jsx';
-import { GAME_CONFIG, NARRATOR_CLIPS } from './game.config.js';
+import {
+  GAME_CONFIG,
+  NARRATOR_CLIPS,
+  ACCUSATION_POINT,
+  WRONG_ACCUSATION_PENALTY_SECONDS,
+  routeForTeam,
+  teamLabel,
+} from './game.config.js';
 import { submitAccusation, recordElapsedTime } from './lib/bigchillSupabase.js';
 import { loadProgress, saveProgress } from './lib/progressStorage.js';
 
 const STOPS = GAME_CONFIG.stops;
 const SUSPECTS = GAME_CONFIG.suspects;
-const MIDWAY_AFTER_ORDER = Math.ceil(STOPS.length / 2);
+// The chief's midway clip plays after the team's third stop on its own
+// route - by count, not by which stop it was, since routes differ per team.
+const MIDWAY_AFTER_COUNT = Math.ceil(STOPS.length / 2);
+
+// The one-time play code gate (PasswordGate + bigchill-redeem-password) is
+// switched off for now - groups go straight to the location notice. Flip
+// this back to true to bring the gate back; nothing else needs to change.
+const REQUIRE_CODE = false;
+
+// Phases that come before a team is picked - anything later needs one.
+const PRE_TEAM_PHASES = ['password', 'locationNotice', 'teamPick'];
+
+function loadInitialProgress() {
+  const saved = loadProgress();
+  // With the gate on, only trust a saved phase past it if a code was
+  // actually redeemed - a half-written blob with no code should never skip
+  // it. With the gate off, a device still parked on the old gate screen
+  // just moves on to the location notice.
+  if (REQUIRE_CODE && !saved.code) return { ...saved, phase: 'password' };
+  if (!REQUIRE_CODE && saved.phase === 'password') saved.phase = 'locationNotice';
+  // A game saved before teams existed (or a half-written blob) is mid-route
+  // on the old fixed order - start it over from the team pick rather than
+  // guess which route it was on.
+  if (!saved.teamId && !PRE_TEAM_PHASES.includes(saved.phase)) {
+    return {
+      ...saved,
+      phase: 'teamPick',
+      stopIndex: 0,
+      completedStopIds: [],
+      stopNotes: {},
+      history: [],
+      startTime: null,
+      elapsedSeconds: null,
+      wrongAccusations: 0,
+    };
+  }
+  return saved;
+}
 
 function suspectFor(stop) {
   return stop.suspectId ? SUSPECTS.find((s) => s.id === stop.suspectId) : null;
 }
 
-// Full story mode, single group, all state local (milestones 1-4 - see
-// docs/04-build-spec.md). The accusation is now checked server side
-// (milestone 5 slice - see lib/bigchillSupabase.js); race mode itself is
-// still a later milestone.
+// Full story mode, all state local (milestones 1-4 - see
+// docs/04-build-spec.md). Up to three teams play at once, each on its own
+// route (TEAMS in game.config.js), all finishing with the accusation back at
+// the pools; every wrong accusation adds a time penalty. The accusation is
+// checked server side (see lib/bigchillSupabase.js).
 export default function BigChillApp() {
   // Read once, synchronously, before anything else needs it - every
   // useState below just picks its own field back out of the same object.
-  const [saved] = useState(() => loadProgress());
+  const [saved] = useState(loadInitialProgress);
 
   const [redeemedCode, setRedeemedCode] = useState(saved.code);
-  // Only trust a saved phase past the gate if a code was actually
-  // redeemed - a half-written blob with no code should never skip it.
-  const [phase, setPhase] = useState(saved.code ? saved.phase : 'password');
+  const [phase, setPhase] = useState(saved.phase);
+  const [teamId, setTeamId] = useState(saved.teamId);
+  const [teamName, setTeamName] = useState(saved.teamName);
+  const [wrongAccusations, setWrongAccusations] = useState(saved.wrongAccusations);
   const [juniorNames, setJuniorNames] = useState(saved.juniorNames);
   const [stopIndex, setStopIndex] = useState(saved.stopIndex);
   const [completedStopIds, setCompletedStopIds] = useState(saved.completedStopIds);
@@ -56,6 +103,9 @@ export default function BigChillApp() {
     saveProgress({
       code: redeemedCode,
       phase,
+      teamId,
+      teamName,
+      wrongAccusations,
       juniorNames,
       stopIndex,
       completedStopIds,
@@ -64,7 +114,19 @@ export default function BigChillApp() {
       startTime: startTimeRef.current,
       elapsedSeconds,
     });
-  }, [redeemedCode, phase, juniorNames, stopIndex, completedStopIds, stopNotes, history, elapsedSeconds]);
+  }, [
+    redeemedCode,
+    phase,
+    teamId,
+    teamName,
+    wrongAccusations,
+    juniorNames,
+    stopIndex,
+    completedStopIds,
+    stopNotes,
+    history,
+    elapsedSeconds,
+  ]);
 
   function handlePasswordSuccess(code) {
     setRedeemedCode(code);
@@ -76,11 +138,18 @@ export default function BigChillApp() {
   // barty_caught clip starts (see Finale's onBarsDown) - not from the
   // password itself, so a group that pauses on the start-gate screen isn't
   // penalised.
+  //
+  // The official time includes every wrong accusation's penalty - the
+  // certificate shows the breakdown.
   function handleBarsDown() {
     if (!startTimeRef.current) return;
-    const secs = Math.round((Date.now() - startTimeRef.current) / 1000);
+    const secs =
+      Math.round((Date.now() - startTimeRef.current) / 1000) +
+      wrongAccusations * WRONG_ACCUSATION_PENALTY_SECONDS;
     setElapsedSeconds(secs);
-    recordElapsedTime(redeemedCode, secs);
+    // No code means nothing server-side to record against (gate switched
+    // off) - the certificate still shows the time from local state.
+    if (redeemedCode) recordElapsedTime(redeemedCode, secs);
   }
 
   function updateStopNote(stopId, text) {
@@ -107,9 +176,12 @@ export default function BigChillApp() {
     }
   }
 
-  const currentStop = STOPS[stopIndex];
+  const route = routeForTeam(teamId);
+  const team = teamLabel(teamId, teamName);
+  const currentStop = route[stopIndex];
   const completedStops = STOPS.filter((s) => completedStopIds.includes(s.id));
   const progress = completedStops.length / STOPS.length;
+  const kickerPrefix = team ? `${team} · ` : '';
 
   // Every forward transition snapshots the state it's leaving behind, so
   // goBack can restore it exactly - covers a whole family accidentally
@@ -136,7 +208,7 @@ export default function BigChillApp() {
   // finishStopInterview adds it before the case file even opens - so this
   // is purely a phase transition, no state patch to compute.
   function advanceAfterStop() {
-    if (currentStop.order === MIDWAY_AFTER_ORDER && NARRATOR_CLIPS.chiefMidway) {
+    if (stopIndex + 1 === MIDWAY_AFTER_COUNT && NARRATOR_CLIPS.chiefMidway) {
       goTo('midway');
     } else {
       goToNext();
@@ -144,16 +216,19 @@ export default function BigChillApp() {
   }
 
   function goToNext() {
-    if (stopIndex + 1 < STOPS.length) {
+    if (stopIndex + 1 < route.length) {
       goTo('nextStop', { stopIndex: stopIndex + 1 });
     } else {
-      goTo('accusation');
+      goTo('returnToPools');
     }
   }
 
+  // Keeps the team number and name as the pre-selection on the team pick,
+  // since a replay on the same device is usually the same team.
   function restart() {
     setHistory([]);
-    setPhase('start');
+    setPhase('teamPick');
+    setWrongAccusations(0);
     setJuniorNames([]);
     setStopIndex(0);
     setCompletedStopIds([]);
@@ -168,10 +243,24 @@ export default function BigChillApp() {
     <div className="bc-app">
       {phase === 'password' && <PasswordGate onSuccess={handlePasswordSuccess} />}
 
-      {phase === 'locationNotice' && <LocationNotice onContinue={() => setPhase('start')} />}
+      {phase === 'locationNotice' && <LocationNotice onContinue={() => setPhase('teamPick')} />}
+
+      {phase === 'teamPick' && (
+        <TeamPick
+          initialTeamId={teamId}
+          initialTeamName={teamName}
+          onContinue={(id, name) => {
+            setTeamId(id);
+            setTeamName(name);
+            setPhase('start');
+          }}
+        />
+      )}
 
       {phase === 'start' && (
         <StartGate
+          team={team}
+          onBack={() => setPhase('teamPick')}
           onBegin={() => {
             startTimeRef.current = Date.now();
             goTo('prep');
@@ -188,7 +277,7 @@ export default function BigChillApp() {
       {phase === 'nextStop' && (
         <NextStop
           stop={currentStop}
-          stopsTotal={STOPS.length}
+          kicker={`${kickerPrefix}Next stop ${stopIndex + 1} of ${route.length}`}
           progress={progress}
           onArrive={() => goTo('stop')}
           onOpenCaseFile={() => setCaseFileOpen(true)}
@@ -199,6 +288,7 @@ export default function BigChillApp() {
       {phase === 'stop' && (
         <StopScreen
           stop={currentStop}
+          kicker={`${kickerPrefix}Stop ${stopIndex + 1} of ${route.length}`}
           suspect={suspectFor(currentStop)}
           juniorNames={juniorNames}
           progress={progress}
@@ -219,9 +309,24 @@ export default function BigChillApp() {
         </div>
       )}
 
+      {phase === 'returnToPools' && (
+        <NextStop
+          stop={ACCUSATION_POINT}
+          kicker={`${kickerPrefix}Every suspect questioned`}
+          note="Head back to the pools. That is the only place you can make your final accusation."
+          arriveLabel="We’re at the pools"
+          progress={progress}
+          onArrive={() => goTo('accusation')}
+          onOpenCaseFile={() => setCaseFileOpen(true)}
+          onBack={goBack}
+        />
+      )}
+
       {phase === 'accusation' && (
         <Accusation
           suspects={SUSPECTS}
+          wrongCount={wrongAccusations}
+          onWrong={() => setWrongAccusations((n) => n + 1)}
           onGuess={submitAccusation}
           onCorrect={() => goTo('finale')}
           onOpenCaseFile={() => setCaseFileOpen(true)}
@@ -241,7 +346,9 @@ export default function BigChillApp() {
       {phase === 'certificate' && (
         <Certificate
           juniorNames={juniorNames}
+          team={team}
           elapsedSeconds={elapsedSeconds}
+          wrongAccusations={wrongAccusations}
           onRestart={restart}
           onBack={goBack}
         />

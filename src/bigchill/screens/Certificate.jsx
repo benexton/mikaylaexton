@@ -1,4 +1,5 @@
 import BackButton from '../components/BackButton.jsx';
+import { WRONG_ACCUSATION_PENALTY_SECONDS } from '../game.config.js';
 
 function formatElapsed(totalSeconds) {
   const h = Math.floor(totalSeconds / 3600);
@@ -11,9 +12,13 @@ function formatElapsed(totalSeconds) {
 
 // Printable finale screen. The family prints it themselves (browser print),
 // no server-generated PDF needed per the build spec.
-export default function Certificate({ juniorNames, elapsedSeconds, onRestart, onBack }) {
+//
+// elapsedSeconds already includes any wrong-accusation penalty - it's the
+// team's official time - so the penalty line here is just the breakdown.
+export default function Certificate({ juniorNames, team, elapsedSeconds, wrongAccusations, onRestart, onBack }) {
   const hasJuniors = juniorNames && juniorNames.length > 0;
-  const names = hasJuniors ? juniorNames.join(' & ') : 'The Detective Team';
+  const names = hasJuniors ? juniorNames.join(' & ') : team || 'The Detective Team';
+  const penaltyMinutes = (wrongAccusations * WRONG_ACCUSATION_PENALTY_SECONDS) / 60;
 
   return (
     <div className="bc-screen bc-certificate-screen">
@@ -21,6 +26,7 @@ export default function Certificate({ juniorNames, elapsedSeconds, onRestart, on
       <div className="bc-certificate">
         <p className="bc-kicker">The Big Chill</p>
         <h1>Case Closed</h1>
+        {hasJuniors && team && <p className="bc-certificate-team">{team}</p>}
         <p className="bc-certificate-name">{names}</p>
         <p>
           {hasJuniors
@@ -30,7 +36,16 @@ export default function Certificate({ juniorNames, elapsedSeconds, onRestart, on
             : 'is hereby recognised for cracking the case and bringing the heat back to Hanmer Springs.'}
         </p>
         {elapsedSeconds != null && (
-          <p className="bc-certificate-time">Time taken: {formatElapsed(elapsedSeconds)}</p>
+          <p className="bc-certificate-time">
+            Time taken: {formatElapsed(elapsedSeconds)}
+            {wrongAccusations > 0 && (
+              <span className="bc-certificate-penalty">
+                {' '}
+                (includes +{penaltyMinutes} min for {wrongAccusations} wrong accusation
+                {wrongAccusations > 1 ? 's' : ''})
+              </span>
+            )}
+          </p>
         )}
       </div>
       <div className="bc-junior-actions bc-no-print">

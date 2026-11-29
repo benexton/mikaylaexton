@@ -918,3 +918,27 @@ button.bc-dense-cell {
   .bc-app { background: #fff; color: #000; min-height: 0; }
   .bc-certificate { box-shadow: none; }
 }
+
+/* team pick */
+.bc-team-form { width: 100%; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.bc-team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bc-team-btn {
+  font-family: var(--bc-disp);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 14px 6px;
+  min-height: 96px;
+  border-radius: 16px;
+  border: 2px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.08);
+  color: var(--bc-paper);
+  cursor: pointer;
+}
+.bc-team-btn.is-selected { background: var(--bc-heat); border-color: var(--bc-heat-deep); color: #23140a; }
+.bc-team-btn-label { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.bc-team-btn-number { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+
+/* accusation penalty */
+.bc-penalty-card { gap: 6px; }
+.bc-card .bc-penalty-total { font-weight: 800; color: var(--bc-ember); }
+.bc-certificate-team { font-weight: 700; color: var(--bc-ink-soft); margin: 0 0 6px; }
+.bc-certificate-penalty { font-weight: 600; }

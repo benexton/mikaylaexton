@@ -339,7 +339,7 @@ export const STOPS = [
     id: 'main_avenue',
     order: 2,
     title: 'The main shops',
-    coords: { lat: -42.5212, lng: 172.829797 },
+    coords: { lat: -42.519832, lng: 172.829508 },
     geofenceRadiusM: 30,
     suspectId: 'bottler',
     puzzle: {
@@ -365,7 +365,7 @@ export const STOPS = [
     id: 'visitor_centre',
     order: 3,
     title: 'The apartments',
-    coords: { lat: -42.52469665038154, lng: 172.8267932433111 },
+    coords: { lat: -42.52065, lng: 172.826415 },
     geofenceRadiusM: 30,
     suspectId: 'vonfrost',
     puzzle: {
@@ -395,7 +395,7 @@ export const STOPS = [
     id: 'forest_walk',
     order: 4,
     title: 'Keith’s cabin',
-    coords: { lat: -42.51930586164378, lng: 172.8270390591543 },
+    coords: { lat: -42.525912, lng: 172.826033 },
     geofenceRadiusM: 30,
     suspectId: 'kettle',
     puzzle: {
@@ -418,7 +418,7 @@ export const STOPS = [
     id: 'fairy_door_walk',
     order: 5,
     title: 'The professor’s laboratory',
-    coords: { lat: -42.521752, lng: 172.827216 },
+    coords: { lat: -42.523227, lng: 172.826674 },
     geofenceRadiusM: 30,
     suspectId: 'watt',
     puzzle: {
@@ -439,6 +439,44 @@ export const STOPS = [
     },
   },
 ];
+
+// Three teams play at once. Everyone starts at the pools, then each team
+// visits the four suspects in its own order - picked so that at every step
+// the three teams are at three different stops, and so that the whole walk
+// (pools -> four suspects -> back to the pools) comes out within a metre of
+// the same straight-line distance, about 1.95 km, for every team. Re-check
+// both properties if any stop's coords change.
+export const TEAMS = [
+  // Shops -> Cabin -> Lab -> Apartments
+  { id: 1, route: ['village_green', 'main_avenue', 'forest_walk', 'fairy_door_walk', 'visitor_centre'] },
+  // Apartments -> Lab -> Cabin -> Shops
+  { id: 2, route: ['village_green', 'visitor_centre', 'fairy_door_walk', 'forest_walk', 'main_avenue'] },
+  // Cabin -> Apartments -> Shops -> Lab
+  { id: 3, route: ['village_green', 'forest_walk', 'visitor_centre', 'main_avenue', 'fairy_door_walk'] },
+];
+
+export function routeForTeam(teamId) {
+  const team = TEAMS.find((t) => t.id === teamId);
+  if (!team) return STOPS;
+  return team.route.map((id) => STOPS.find((s) => s.id === id));
+}
+
+// After the last suspect every team walks back to the pools, and the
+// accusation only opens there. Same spot as stop 1, but its own id so the
+// map remounts cleanly on it.
+export const ACCUSATION_POINT = {
+  id: 'accusation_pools',
+  title: 'Back to the pools',
+  coords: STOPS[0].coords,
+  geofenceRadiusM: STOPS[0].geofenceRadiusM,
+};
+
+export const WRONG_ACCUSATION_PENALTY_SECONDS = 5 * 60;
+
+export function teamLabel(teamId, teamName) {
+  if (!teamId) return '';
+  return teamName ? `Team ${teamId}: ${teamName}` : `Team ${teamId}`;
+}
 
 export const GAME_CONFIG = {
   id: 'the-big-chill',

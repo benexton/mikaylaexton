@@ -49,8 +49,8 @@ export default function HeatLock({ onComplete, onOpenCaseFile, onBack }) {
       )}
       <p className="bc-heatlock-flavor">
         The villain jammed the valve shut so no one could get hot water to the pools. Dial in every
-        number your case file collected along the way, then crank it open and get the water flowing
-        again for the whole town.
+        number your case file collected along the way, in the order they appear in the case file,
+        then crank it open and get the water flowing again for the whole town.
       </p>
 
       <div className="bc-heat-lock">

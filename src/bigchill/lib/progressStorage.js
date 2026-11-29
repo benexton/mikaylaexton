@@ -8,10 +8,14 @@ const STORAGE_KEY = 'bigchill-progress';
 
 // Same shape BigChillApp's state is in, so loadProgress() can be spread
 // straight into useState initializers. phase defaults to 'password' -
-// meaningful only when there's no saved `code` yet (see BigChillApp).
+// BigChillApp's loadInitialProgress moves that on to the location notice
+// while the code gate is switched off.
 const DEFAULTS = {
   code: '',
   phase: 'password',
+  teamId: null,
+  teamName: '',
+  wrongAccusations: 0,
   juniorNames: [],
   stopIndex: 0,
   completedStopIds: [],
@@ -47,5 +51,5 @@ export function saveProgress(progress) {
 export const PREVIEW_CODE = 'ADMIN-PREVIEW';
 
 export function writePreviewProgress() {
-  saveProgress({ ...DEFAULTS, code: PREVIEW_CODE, phase: 'start' });
+  saveProgress({ ...DEFAULTS, code: PREVIEW_CODE, phase: 'teamPick' });
 }

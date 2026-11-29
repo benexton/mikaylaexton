@@ -17,7 +17,7 @@ function normalizeDigits(s) {
 
 // One stop, end to end: optional suspect video + interrogation, the group
 // puzzle, the separate Junior Detective strip, then the evidence recap.
-export default function StopScreen({ stop, suspect, juniorNames, progress, onComplete, onOpenCaseFile, onBack }) {
+export default function StopScreen({ stop, kicker, suspect, juniorNames, progress, onComplete, onOpenCaseFile, onBack }) {
   const [suspectSeen, setSuspectSeen] = useState(!stop.suspectId);
   const [activeQuestionId, setActiveQuestionId] = useState(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState([]);
@@ -113,7 +113,7 @@ export default function StopScreen({ stop, suspect, juniorNames, progress, onCom
       <HeatMeter value={progress} />
 
       <div className="bc-stop-header">
-        <p className="bc-kicker">Stop {stop.order}</p>
+        <p className="bc-kicker">{kicker}</p>
         <h2 className="bc-stop-title">{stop.title}</h2>
         {onOpenCaseFile && (
           <button className="bc-btn bc-btn-ghost bc-btn-small" onClick={onOpenCaseFile}>

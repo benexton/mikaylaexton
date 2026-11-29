@@ -27,7 +27,6 @@ export default function CountPuzzle({ data, onSolved }) {
 
   const cells = useMemo(
     () => buildScene(data.itemEmoji, data.count, data.decoyIcons),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [data]
   );
 
