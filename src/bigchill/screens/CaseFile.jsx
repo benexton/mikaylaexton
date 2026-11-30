@@ -87,34 +87,42 @@ export default function CaseFile({
           })}
         </div>
 
-        {onStartOver && (
-          <div className="bc-startover">
-            {confirmingStartOver ? (
-              <div className="bc-startover-confirm" role="alertdialog" aria-label="Confirm start over">
-                <p className="bc-startover-title">Start the whole game over?</p>
-                <p>
-                  This wipes everything on this device: your team&rsquo;s progress, case file notes, wrong guesses
-                  and the clock. It can&rsquo;t be undone.
-                </p>
-                <div className="bc-startover-actions">
-                  <button className="bc-btn bc-btn-ghost" onClick={() => setConfirmingStartOver(false)}>
-                    Keep playing
-                  </button>
-                  <button className="bc-btn bc-btn-danger" onClick={onStartOver}>
-                    Yes, start over
-                  </button>
-                </div>
+        {/* Continue does the same as Close up top - after an interview it
+            moves the group on to the next stop - so nobody has to scroll
+            back up after writing notes. */}
+        <div className="bc-startover">
+          {onStartOver && confirmingStartOver ? (
+            <div className="bc-startover-confirm" role="alertdialog" aria-label="Confirm start over">
+              <p className="bc-startover-title">Start the whole game over?</p>
+              <p>
+                This wipes everything on this device: your team&rsquo;s progress, case file notes, wrong guesses
+                and the clock. It can&rsquo;t be undone.
+              </p>
+              <div className="bc-startover-actions">
+                <button className="bc-btn bc-btn-ghost" onClick={() => setConfirmingStartOver(false)}>
+                  Keep playing
+                </button>
+                <button className="bc-btn bc-btn-danger" onClick={onStartOver}>
+                  Yes, start over
+                </button>
               </div>
-            ) : (
-              <button
-                className="bc-btn bc-btn-ghost bc-btn-small bc-startover-btn"
-                onClick={() => setConfirmingStartOver(true)}
-              >
-                Start over
+            </div>
+          ) : (
+            <div className="bc-casefile-footer-actions">
+              {onStartOver && (
+                <button
+                  className="bc-btn bc-btn-ghost bc-btn-small bc-startover-btn"
+                  onClick={() => setConfirmingStartOver(true)}
+                >
+                  Start over
+                </button>
+              )}
+              <button className="bc-btn bc-btn-primary bc-casefile-continue" onClick={onClose}>
+                Continue
               </button>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

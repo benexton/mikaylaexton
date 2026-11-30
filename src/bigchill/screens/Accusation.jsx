@@ -37,7 +37,18 @@ export default function Accusation({ suspects, wrongCount, onGuess, onWrong, onC
         setTimeout(() => setFlash(null), FLASH_MS);
       }
     } catch (err) {
-      setError(err.message || 'Could not check that guess. Try again.');
+      // A guess that never reached the server (no signal, or the server is
+      // down) surfaces as the browser's raw network error - "Load failed"
+      // on iOS Safari, "Failed to fetch" in Chrome - which means nothing to
+      // a player. Say what actually happened instead, and that it cost
+      // nothing: onWrong only runs on a real answer from the server.
+      const network =
+        err instanceof TypeError || /load failed|failed to fetch|network|fetch/i.test(err?.message || '');
+      setError(
+        network
+          ? 'Couldn’t reach the case server to check that guess - check your signal and try again. No time penalty was added.'
+          : err.message || 'Could not check that guess. Try again.'
+      );
     }
     setBusy(false);
   }
