@@ -32,8 +32,8 @@ export default function Certificate({ juniorNames, team, elapsedSeconds, wrongAc
           {hasJuniors
             ? `${juniorNames.length > 1 ? 'are' : 'is'} hereby recognised as the Junior Detective${
                 juniorNames.length > 1 ? 's' : ''
-              } who cracked the case and brought the heat back to Hanmer Springs.`
-            : 'is hereby recognised for cracking the case and bringing the heat back to Hanmer Springs.'}
+              } who cracked the case and brought the heat back to Methven.`
+            : 'is hereby recognised for cracking the case and bringing the heat back to Methven.'}
         </p>
         {elapsedSeconds != null && (
           <p className="bc-certificate-time">

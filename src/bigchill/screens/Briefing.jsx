@@ -47,7 +47,7 @@ export default function Briefing({ onComplete, onBack }) {
           </div>
           <div className="bc-card">
             <ul className="bc-hint-list">
-              <li>Suspects are scattered all around Hanmer Springs. Your team has its own route, so follow your map to each stop - the other teams are heading somewhere else.</li>
+              <li>Suspects are scattered all around Methven. Your team has its own route, so follow your map to each stop - the other teams are heading somewhere else.</li>
               <li>Solve the puzzle at each stop first - that earns you the right to sit down and interrogate them.</li>
               <li>Every puzzle also uncovers a number - keep them all safe in your case file, you will need every one to turn the heat back on.</li>
               <li>Once you have spoken to everyone, head back to the pools. That is the only place you can make your final accusation.</li>

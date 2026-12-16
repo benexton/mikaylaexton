@@ -11,7 +11,7 @@ export default function StartGate({ team, onBegin, onBack }) {
       <span className="bc-startgate-icon" role="img" aria-label="Snowflake">
         ❄️
       </span>
-      <p className="bc-kicker">{team || 'Hanmer Springs'}</p>
+      <p className="bc-kicker">{team || 'Methven'}</p>
       <h1 className="bc-startgate-title">The Big Chill</h1>
       <p className="bc-startgate-sub">
         The hot pools have run stone cold overnight. Tap in to join the case - your time starts now.

@@ -1,7 +1,7 @@
 {
   "name": "The Big Chill",
   "short_name": "Big Chill",
-  "description": "A walking mystery game for Hanmer Springs.",
+  "description": "A walking mystery game for Methven.",
   "start_url": "/the-big-chill/",
   "scope": "/the-big-chill/",
   "display": "standalone",

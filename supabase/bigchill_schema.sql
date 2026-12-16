@@ -1,5 +1,5 @@
 -- =============================================================================
--- The Big Chill: Hanmer Springs walking mystery - Supabase schema
+-- The Big Chill: Methven walking mystery - Supabase schema
 -- A SEPARATE Supabase project from the-rodeo (see docs/04-build-spec.md's
 -- "self contained" requirement). Mirrors the-rodeo's conventions: RLS,
 -- service-role-only writes for anything a guess could be checked against.

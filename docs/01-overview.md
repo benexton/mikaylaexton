@@ -1,11 +1,11 @@
 # The Big Chill
 
-**An interactive walking mystery game for Hanmer Springs.**
+**An interactive walking mystery game for Methven.**
 Working title. Version 1.0 of the build brief.
 
 ## What this is
 
-A mystery game played on one shared iPad as a group walks a loop around the Hanmer Springs village. The famous hot pools have run stone cold overnight, and someone has stolen the heat. The group is recruited as detectives to interview five suspects, gather evidence, and name the culprit before the town freezes over. Video characters carry the story, the group solves puzzles anchored to real spots around town, and the youngest player has a real job at every stop.
+A mystery game played on one shared iPad as a group walks a loop around Methven. The famous hot pools have run stone cold overnight, and someone has stolen the heat. The group is recruited as detectives to interview five suspects, gather evidence, and name the culprit before the town freezes over. Video characters carry the story, the group solves puzzles anchored to real spots around town, and the youngest player has a real job at every stop.
 
 It is built first for a family holiday, with a four year old in the group, and is designed to be reused with other groups later, including a competitive mode where up to three groups race the loop for the fastest solve.
 

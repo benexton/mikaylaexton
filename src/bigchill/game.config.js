@@ -8,7 +8,7 @@
 // both as an accessibility caption and as the placeholder text shown before
 // real video clips exist.
 //
-// Coordinates below are confirmed real Hanmer Springs grid references
+// Coordinates below are confirmed real Methven grid references
 // (see docs/04-build-spec.md for geofence radius background).
 
 // Poster stills shown before a clip is tapped/loaded. Bundled in the repo
@@ -316,7 +316,7 @@ export const STOPS = [
     order: 1,
     fixedStart: true,
     title: 'The pools',
-    coords: { lat: -42.522642, lng: 172.829097 },
+    coords: { lat: -43.623436, lng: 171.648333 },
     geofenceRadiusM: 30,
     suspectId: 'steamwell',
     puzzle: {
@@ -339,7 +339,7 @@ export const STOPS = [
     id: 'main_avenue',
     order: 2,
     title: 'The main shops',
-    coords: { lat: -42.519832, lng: 172.829508 },
+    coords: { lat: -43.629638, lng: 171.650706 },
     geofenceRadiusM: 30,
     suspectId: 'bottler',
     puzzle: {
@@ -365,7 +365,7 @@ export const STOPS = [
     id: 'visitor_centre',
     order: 3,
     title: 'The apartments',
-    coords: { lat: -42.52065, lng: 172.826415 },
+    coords: { lat: -43.627858, lng: 171.649431 },
     geofenceRadiusM: 30,
     suspectId: 'vonfrost',
     puzzle: {
@@ -395,7 +395,7 @@ export const STOPS = [
     id: 'forest_walk',
     order: 4,
     title: 'Keith’s cabin',
-    coords: { lat: -42.525912, lng: 172.826033 },
+    coords: { lat: -43.626559, lng: 171.654790 },
     geofenceRadiusM: 30,
     suspectId: 'kettle',
     puzzle: {
@@ -418,14 +418,14 @@ export const STOPS = [
     id: 'fairy_door_walk',
     order: 5,
     title: 'The professor’s laboratory',
-    coords: { lat: -42.523227, lng: 172.826674 },
+    coords: { lat: -43.623840, lng: 171.658002 },
     geofenceRadiusM: 30,
     suspectId: 'watt',
     puzzle: {
       id: 'watt_triangle_puzzle',
       type: 'image',
       prompt:
-        'You spotted this image of Conical Hill in the 1940s pinned to the wall of the professor’s office. It looks like a cryptic challenge - how many triangles can you find?',
+        'You spotted this image of Mount Hutt in the 1940s pinned to the wall of the professor’s office. It looks like a cryptic challenge - how many triangles can you find?',
       hints: [
         'Count the small ones first, then look for triangles made up of two or more small ones together.',
         'Do not forget the one big triangle around the outside.',
@@ -443,16 +443,17 @@ export const STOPS = [
 // Three teams play at once. Everyone starts at the pools, then each team
 // visits the four suspects in its own order - picked so that at every step
 // the three teams are at three different stops, and so that the whole walk
-// (pools -> four suspects -> back to the pools) comes out within a metre of
-// the same straight-line distance, about 1.95 km, for every team. Re-check
-// both properties if any stop's coords change.
+// (pools -> four suspects -> back to the pools) is as short as possible while
+// staying within 50 m of the same straight-line distance, about 2.6 km, for
+// every team (2571 / 2617 / 2571 m with the Methven coords). Re-check both
+// properties if any stop's coords change.
 export const TEAMS = [
-  // Shops -> Cabin -> Lab -> Apartments
-  { id: 1, route: ['village_green', 'main_avenue', 'forest_walk', 'fairy_door_walk', 'visitor_centre'] },
-  // Apartments -> Lab -> Cabin -> Shops
-  { id: 2, route: ['village_green', 'visitor_centre', 'fairy_door_walk', 'forest_walk', 'main_avenue'] },
-  // Cabin -> Apartments -> Shops -> Lab
-  { id: 3, route: ['village_green', 'forest_walk', 'visitor_centre', 'main_avenue', 'fairy_door_walk'] },
+  // Shops -> Apartments -> Cabin -> Lab
+  { id: 1, route: ['village_green', 'main_avenue', 'visitor_centre', 'forest_walk', 'fairy_door_walk'] },
+  // Cabin -> Lab -> Shops -> Apartments
+  { id: 2, route: ['village_green', 'forest_walk', 'fairy_door_walk', 'main_avenue', 'visitor_centre'] },
+  // Lab -> Cabin -> Apartments -> Shops
+  { id: 3, route: ['village_green', 'fairy_door_walk', 'forest_walk', 'visitor_centre', 'main_avenue'] },
 ];
 
 export function routeForTeam(teamId) {

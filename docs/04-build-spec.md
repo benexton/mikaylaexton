@@ -4,7 +4,7 @@ Instructions for building the app. Read 01-overview.md, 02-mystery-bible.md, and
 
 ## Goals in one line
 
-A content driven, installable web app played on one shared iPad, that runs a walking mystery around Hanmer Springs in a relaxed story mode for one group, and a timed race mode for up to three groups, with video characters, a real street map, and a fair deduction finale.
+A content driven, installable web app played on one shared iPad, that runs a walking mystery around Methven in a relaxed story mode for one group, and a timed race mode for up to three groups, with video characters, a real street map, and a fair deduction finale.
 
 ## Stack
 

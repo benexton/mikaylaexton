@@ -4,7 +4,7 @@ This is the source of truth for the story. The build reads its structure from th
 
 ## The premise
 
-Overnight, the Hanmer Springs hot pools have run ice cold. The steam is gone, the water is freezing, and the town is in a flap. This is no accident. Someone has stolen the heat, and left a taunting message behind. A bumbling but loveable police chief has run out of ideas and calls in the only detectives who can crack it: our group.
+Overnight, the Methven hot pools have run ice cold. The steam is gone, the water is freezing, and the town is in a flap. This is no accident. Someone has stolen the heat, and left a taunting message behind. A bumbling but loveable police chief has run out of ideas and calls in the only detectives who can crack it: our group.
 
 The tone is a comedy caper. Nobody is in danger, nothing is scary, and the villain is more greedy and ridiculous than menacing. Think Carmen Sandiego: colourful characters, a globe trotting confidence, and a satisfying unmasking at the end.
 
@@ -34,7 +34,7 @@ Each suspect gets a stop, an interview (branching video), an alibi or an exonera
 
 ### 1. Baroness Cornelia von Frost
 - **Who:** Glamorous, haughty owner of a rival alpine spa called Frosthaven, in a colder town up the road.
-- **Motive (apparent):** If Hanmer's pools go cold, tourists flock to hers. The obvious villain.
+- **Motive (apparent):** If Methven's pools go cold, tourists flock to hers. The obvious villain.
 - **Traits:** White fur coat, ice blue gloves, a monocle, a strong scent of expensive rose perfume. No stripes. Never touches a bottle.
 - **Alibi:** She was giving a live television interview promoting Frosthaven at the time of the theft. It is timestamped. She is smug about it, and mentions in passing that she "saw a grubby tanker truck sneaking up the back road."
 - **Cleared by:** Wrong scent, no stripes, and a timestamped alibi.
@@ -104,7 +104,7 @@ Six stops on a compact walkable loop in the area around the pools. Stop 1 is a f
 - **Evidence gained:** A dropped bottle cap stamped with a "B", and the fact that Barty has no real alibi.
 
 ### Stop 4: the visitor centre
-- **Suspect:** Baroness von Frost, loudly badmouthing Hanmer and promoting Frosthaven.
+- **Suspect:** Baroness von Frost, loudly badmouthing Methven and promoting Frosthaven.
 - **Puzzle:** A read from the real world, for example counting flags or reading the opening hours sign, which reveals her timestamped television alibi.
 - **Junior task:** Count the flags, or find a red car.
 - **Evidence gained:** Baroness cleared, plus her sighting of a tanker up the back road.

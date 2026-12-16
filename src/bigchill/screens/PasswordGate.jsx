@@ -34,7 +34,7 @@ export default function PasswordGate({ onSuccess }) {
       <span className="bc-startgate-icon" role="img" aria-label="Key">
         &#128273;
       </span>
-      <p className="bc-kicker">Hanmer Springs</p>
+      <p className="bc-kicker">Methven</p>
       <h1 className="bc-startgate-title">Enter your code</h1>
       <p className="bc-startgate-sub">
         Your one-time play code unlocks the case. Each code only works once, so type it carefully.
