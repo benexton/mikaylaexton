@@ -339,7 +339,9 @@ export const STOPS = [
     id: 'main_avenue',
     order: 2,
     title: 'The main shops',
-    coords: { lat: -43.629638, lng: 171.650706 },
+    // North end of the units' car park, on the grass reserve between Grace
+    // Ireland Drive and Barkers Road.
+    coords: { lat: -43.628701, lng: 171.651311 },
     geofenceRadiusM: 30,
     suspectId: 'bottler',
     puzzle: {
@@ -440,16 +442,18 @@ export const STOPS = [
   },
 ];
 
-// Three teams play at once. Everyone starts at the pools, then each team
-// visits the four suspects in its own order - picked so that at every step
-// the three teams are at three different stops, and so that the whole walk
-// (pools -> four suspects -> back to the pools) is as short as possible while
-// staying within 50 m of the same straight-line distance, about 2.6 km, for
-// every team (2571 / 2617 / 2571 m with the Methven coords). Re-check both
-// properties if any stop's coords change.
+// Everyone starts at the pools, then each team visits the four suspects in
+// its own order, and at every step no two teams are at the same stop.
+//
+// Only Team 1 is being played for now (one group). Its order is a loop:
+// down the main road to the apartments, across the grass reserve to the
+// shops, up Barkers Road to the cabin and the lab, then back along Holmes
+// Road - about 2.6 km on foot (2.2 km straight-line). Teams 2 and 3 still
+// never clash with it but are no longer balanced for distance; re-pick them
+// if more than one team plays again.
 export const TEAMS = [
-  // Shops -> Apartments -> Cabin -> Lab
-  { id: 1, route: ['village_green', 'main_avenue', 'visitor_centre', 'forest_walk', 'fairy_door_walk'] },
+  // Apartments -> Shops -> Cabin -> Lab
+  { id: 1, route: ['village_green', 'visitor_centre', 'main_avenue', 'forest_walk', 'fairy_door_walk'] },
   // Cabin -> Lab -> Shops -> Apartments
   { id: 2, route: ['village_green', 'forest_walk', 'fairy_door_walk', 'main_avenue', 'visitor_centre'] },
   // Lab -> Cabin -> Apartments -> Shops
