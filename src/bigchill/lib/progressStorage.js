@@ -16,6 +16,9 @@ const DEFAULTS = {
   teamId: null,
   teamName: '',
   wrongAccusations: 0,
+  // Kids' challenges are on unless a group deliberately turns them off in
+  // the briefing - names are optional and only go on the badge/certificate.
+  kidsChallenges: true,
   juniorNames: [],
   stopIndex: 0,
   completedStopIds: [],

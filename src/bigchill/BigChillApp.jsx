@@ -85,6 +85,7 @@ export default function BigChillApp() {
   const [teamName, setTeamName] = useState(saved.teamName);
   const [wrongAccusations, setWrongAccusations] = useState(saved.wrongAccusations);
   const [juniorNames, setJuniorNames] = useState(saved.juniorNames);
+  const [kidsChallenges, setKidsChallenges] = useState(saved.kidsChallenges);
   const [stopIndex, setStopIndex] = useState(saved.stopIndex);
   const [completedStopIds, setCompletedStopIds] = useState(saved.completedStopIds);
   const [caseFileOpen, setCaseFileOpen] = useState(false);
@@ -106,6 +107,7 @@ export default function BigChillApp() {
       teamId,
       teamName,
       wrongAccusations,
+      kidsChallenges,
       juniorNames,
       stopIndex,
       completedStopIds,
@@ -120,6 +122,7 @@ export default function BigChillApp() {
     teamId,
     teamName,
     wrongAccusations,
+    kidsChallenges,
     juniorNames,
     stopIndex,
     completedStopIds,
@@ -187,8 +190,9 @@ export default function BigChillApp() {
   // goBack can restore it exactly - covers a whole family accidentally
   // tapping ahead, not just the youngest player.
   function goTo(nextPhase, patch = {}) {
-    setHistory((h) => [...h, { phase, juniorNames, stopIndex, completedStopIds }]);
+    setHistory((h) => [...h, { phase, juniorNames, kidsChallenges, stopIndex, completedStopIds }]);
     if ('juniorNames' in patch) setJuniorNames(patch.juniorNames);
+    if ('kidsChallenges' in patch) setKidsChallenges(patch.kidsChallenges);
     if ('stopIndex' in patch) setStopIndex(patch.stopIndex);
     if ('completedStopIds' in patch) setCompletedStopIds(patch.completedStopIds);
     setPhase(nextPhase);
@@ -200,6 +204,8 @@ export default function BigChillApp() {
     setHistory((h) => h.slice(0, -1));
     setPhase(prev.phase);
     setJuniorNames(prev.juniorNames);
+    // Snapshots saved before this setting existed have no value - on.
+    setKidsChallenges(prev.kidsChallenges ?? true);
     setStopIndex(prev.stopIndex);
     setCompletedStopIds(prev.completedStopIds);
   }
@@ -232,6 +238,7 @@ export default function BigChillApp() {
     setPhase('teamPick');
     setWrongAccusations(0);
     setJuniorNames([]);
+    setKidsChallenges(true);
     setStopIndex(0);
     setCompletedStopIds([]);
     setCaseFileOpen(false);
@@ -273,7 +280,10 @@ export default function BigChillApp() {
       {phase === 'prep' && <PrepScreen onDone={() => goTo('briefing')} onBack={goBack} />}
 
       {phase === 'briefing' && (
-        <Briefing onComplete={(names) => goTo('nextStop', { juniorNames: names })} onBack={goBack} />
+        <Briefing
+          onComplete={(names, kidsOn) => goTo('nextStop', { juniorNames: names, kidsChallenges: kidsOn })}
+          onBack={goBack}
+        />
       )}
 
       {phase === 'nextStop' && (
@@ -293,6 +303,7 @@ export default function BigChillApp() {
           kicker={`${kickerPrefix}Stop ${stopIndex + 1} of ${route.length}`}
           suspect={suspectFor(currentStop)}
           juniorNames={juniorNames}
+          kidsChallenges={kidsChallenges}
           progress={progress}
           onComplete={finishStopInterview}
           onOpenCaseFile={() => setCaseFileOpen(true)}

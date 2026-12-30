@@ -5,12 +5,25 @@ import { NARRATOR_CLIPS, WRONG_ACCUSATION_PENALTY_SECONDS } from '../game.config
 
 const PENALTY_MINUTES = WRONG_ACCUSATION_PENALTY_SECONDS / 60;
 
-// chiefIntro -> premise ("how this works") -> junior detective names (zero
-// or more, added one at a time) -> thiefTaunt -> hand off to stop 1.
+// chiefIntro -> premise ("how this works") -> kids' challenges (Junior
+// Detective names, zero or more, added one at a time) -> thiefTaunt -> hand
+// off to stop 1.
+//
+// The kids' challenges are on by default and stay on with no names entered
+// (names only go on the badge and certificate). Turning them off is a
+// deliberate small button, never the screen's main one - it used to be the
+// big "No junior detectives" button, which read as "skip" and quietly hid
+// every kids' puzzle for the whole game.
 export default function Briefing({ onComplete, onBack }) {
   const [stage, setStage] = useState('intro'); // intro | premise | names | taunt
   const [names, setNames] = useState([]);
   const [draft, setDraft] = useState('');
+  const [kidsOn, setKidsOn] = useState(true);
+
+  function finishNames(on) {
+    setKidsOn(on);
+    setStage('taunt');
+  }
 
   function addName(e) {
     e.preventDefault();
@@ -62,8 +75,13 @@ export default function Briefing({ onComplete, onBack }) {
 
       {stage === 'names' && (
         <div className="bc-briefing-names">
+          <div className="bc-stop-header">
+            <p className="bc-kicker">Kids&rsquo; challenges</p>
+            <h2 className="bc-stop-title">Junior Detectives</h2>
+          </div>
           <p className="bc-briefing-names-label">
-            Chief Wembley needs your Junior Detectives&rsquo; names for the badges
+            Every stop has a quick challenge for the kids. Add their names and Chief Wembley will put them on
+            their badges and the certificate.
           </p>
 
           {names.length > 0 && (
@@ -96,13 +114,21 @@ export default function Briefing({ onComplete, onBack }) {
             </button>
           </form>
 
-          <button className="bc-btn bc-btn-primary" onClick={() => setStage('taunt')}>
-            {names.length > 0 ? 'Continue' : 'No junior detectives'}
+          <button className="bc-btn bc-btn-primary" onClick={() => finishNames(true)}>
+            {names.length > 0 ? 'Continue' : 'Continue without names'}
           </button>
+
+          {names.length === 0 && (
+            <button className="bc-btn bc-btn-ghost bc-btn-small" onClick={() => finishNames(false)}>
+              No kids playing? Turn off the kids&rsquo; challenges
+            </button>
+          )}
         </div>
       )}
 
-      {stage === 'taunt' && <VideoCharacter clip={NARRATOR_CLIPS.thiefTaunt} onDone={() => onComplete(names)} />}
+      {stage === 'taunt' && (
+        <VideoCharacter clip={NARRATOR_CLIPS.thiefTaunt} onDone={() => onComplete(names, kidsOn)} />
+      )}
     </div>
   );
 }

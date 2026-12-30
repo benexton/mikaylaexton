@@ -17,7 +17,17 @@ function normalizeDigits(s) {
 
 // One stop, end to end: optional suspect video + interrogation, the group
 // puzzle, the separate Junior Detective strip, then the evidence recap.
-export default function StopScreen({ stop, kicker, suspect, juniorNames, progress, onComplete, onOpenCaseFile, onBack }) {
+export default function StopScreen({
+  stop,
+  kicker,
+  suspect,
+  juniorNames,
+  kidsChallenges,
+  progress,
+  onComplete,
+  onOpenCaseFile,
+  onBack,
+}) {
   const [suspectSeen, setSuspectSeen] = useState(!stop.suspectId);
   const [activeQuestionId, setActiveQuestionId] = useState(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState([]);
@@ -71,7 +81,10 @@ export default function StopScreen({ stop, kicker, suspect, juniorNames, progres
   }
 
   const activeQuestion = suspect?.questions.find((q) => q.id === activeQuestionId);
-  const hasJuniors = juniorNames && juniorNames.length > 0;
+  // The kids' puzzle follows the briefing's on/off choice, not the names -
+  // a group can play the kids' challenges without typing any names in.
+  const kidsOn = kidsChallenges !== false && Boolean(stop.juniorPuzzle);
+  const hasNames = juniorNames && juniorNames.length > 0;
   const isDigitAnswer = DIGIT_ANSWER_TYPES.includes(stop.puzzle.type);
   const mainPuzzleCorrect = isDigitAnswer
     ? normalizeDigits(mainGuess) === normalizeDigits(stop.puzzle.data.answer)
@@ -93,12 +106,12 @@ export default function StopScreen({ stop, kicker, suspect, juniorNames, progres
       setShowEvidence(true);
       return;
     }
-    if (mainPuzzleCorrect && hasJuniors && !juniorDone) {
+    if (mainPuzzleCorrect && kidsOn && !juniorDone) {
       setNeedsJuniorNotice(true);
       return;
     }
     setNeedsJuniorNotice(false);
-    const complete = mainPuzzleCorrect && (!hasJuniors || juniorDone);
+    const complete = mainPuzzleCorrect && (!kidsOn || juniorDone);
     setFlash(complete ? 'correct' : 'wrong');
     setTimeout(() => {
       setFlash(null);
@@ -127,7 +140,7 @@ export default function StopScreen({ stop, kicker, suspect, juniorNames, progres
           <h3>Interrogate {suspect.name}</h3>
           {!unlocked ? (
             <p className="bc-stop-location">
-              Solve the puzzle{hasJuniors ? 's' : ''} below to unlock your questions.
+              Solve the puzzle{kidsOn ? 's' : ''} below to unlock your questions.
             </p>
           ) : activeQuestion ? (
             <>
@@ -185,10 +198,12 @@ export default function StopScreen({ stop, kicker, suspect, juniorNames, progres
         </div>
       )}
 
-      {hasJuniors && !unlocked && (
+      {kidsOn && !unlocked && (
         <div className="bc-junior-strip">
           <span className="bc-junior-badge">
-            Junior Detective{juniorNames.length > 1 ? 's' : ''}: {juniorNames.join(', ')}
+            {hasNames
+              ? `Junior Detective${juniorNames.length > 1 ? 's' : ''}: ${juniorNames.join(', ')}`
+              : 'Junior Detective challenge'}
           </span>
           <p>{stop.juniorPuzzle.prompt}</p>
           {needsJuniorNotice && !juniorDone && (
